@@ -1,12 +1,8 @@
-import { configureStore } from "@reduxjs/toolkit";
-import busReducer from "./slices/busSlice.js";
-import kakaoReducer from "./slices/kakaoSlice.js";
+import { configureStore } from "@reduxjs/toolkit"
+import subwaystationReducer from './slices/subwaySlice.js'
 
-export const store = configureStore({
-  reducer: {
-     bus: busReducer,
-     kakao: kakaoReducer
-    },
+export default configureStore({
+  reducer:{
+    subwaystationSlice : subwaystationReducer,
+  }
 });
-
-export default store;

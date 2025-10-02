@@ -10,12 +10,14 @@ function Header() {
 
   return (
     <>
-      <div className="ham-imgbox" onClick={navback}>
-        <img className="header-back" src="/back.png" alt="뒤로가기 이미지" />
+    <div className="header-container" onClick={navback}>
+      <div className="header-back">
+        <img src="/back.png" alt="뒤로가기 이미지" />
       </div>
-      <div className="header-home" onClick={() => { navigate("/MapPage"); }}>
+      <div className="header-home" onClick={() => { navigate("/"); }}>
         <img src="/home.png" alt="홈 이미지" />
       </div>
+    </div>
     </>
   );
 }
