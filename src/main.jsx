@@ -3,9 +3,12 @@ import { Provider } from 'react-redux';
 import './index.css'
 import Router from './routes/Router.jsx';
 import store from './store/store.js'
+// import { StrictMode } from 'react';
 
 createRoot(document.getElementById('root')).render(
-  <Provider store={store}>
-    <Router />
-  </Provider>
+  // <StrictMode>
+    <Provider Provider store={store}>
+      <Router />
+    </Provider>
+  // </StrictMode>
 )

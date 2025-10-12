@@ -1,8 +1,10 @@
-import { configureStore } from "@reduxjs/toolkit"
-import subwaystationReducer from './slices/subwaySlice.js'
+import { configureStore } from "@reduxjs/toolkit";
+import subwayStationReducer from './slices/subwayStationListSlice.js'
+import subwayStationDetailReducer from './slices/subwayStationDetailSlice.js'
 
 export default configureStore({
-  reducer:{
-    subwaystationSlice : subwaystationReducer,
+  reducer: {
+    subwayStation: subwayStationReducer,
+    subwayStationDetail: subwayStationDetailReducer,
   }
 });
