@@ -1,10 +1,10 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 
-export const subwayStationIndex = createAsyncThunk(
+const subwayStationIndex = createAsyncThunk(
   "subwayStationListSlice/subwayStationIndex",
   async () => {
-    const base = "http://openapi.seoul.go.kr:8088/5a766a6b4f64646f3130364978634561/json/SearchSTNBySubwayLineInfo";
+    const base = "http://openapi.seoul.go.kr:8088/6c5856644c776e7335387550484868/json/SearchSTNBySubwayLineInfo";
     const tasks = [];
     for (let i = 1; i <= 9; i++) {
       const url = `${base}/1/999/%20/%20/${i}`;
@@ -20,15 +20,6 @@ export const subwayStationIndex = createAsyncThunk(
   }
 );
 
-
-// const subwayStationIndex = createAsyncThunk(
-//   'subwayStationListSlice/subwayStationIndex',
-//   async () => {
-//     const url = `http://openapi.seoul.go.kr:8088/5a766a6b4f64646f3130364978634561/json/SearchSTNBySubwayLineInfo/1/799/%20/%20/9`
-//     const response = await axios.get(url);
-
-//     return response.data.SearchSTNBySubwayLineInfo.row;
-//   }
-// );
-
-// export { subwayStationIndex };
+export {
+  subwayStationIndex
+};

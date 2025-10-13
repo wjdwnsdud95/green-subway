@@ -4,57 +4,89 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useEffect } from 'react';
 import { setSubwayInfo } from '../../store/slices/subwayStationDetailSlice';
 import { subwayStationIndex } from '../../store/thunks/subwayStationListThunk.js';
+import { subwayStationDetailIndex } from '../../store/thunks/subwayStationDetailThunk.js';
 
 function SubwayStationDetail() {
 
   const { stationId } = useParams();
   const dispatch = useDispatch();
+
   const subwayList = useSelector(state => state.subwayStation.subwayList);
   const subwayInfo = useSelector(state => state.subwayStationDetail.subwayInfo);
+  const { realtimeArrivalList, loading, error } = useSelector(state => state.subwayStationDetail);
 
-
-// 1) 리스트가 비어 있으면 로드
+// 역 리스트 불러오기
   useEffect(() => {
     if (!subwayList?.length) {
       dispatch(subwayStationIndex());
     }
   }, [subwayList?.length, dispatch]);
 
-  // 2) 리스트(혹은 stationId)가 준비되면 해당 역 찾기
+  // 역 정보 셋팅 + 실시간 도착정보 요청
   useEffect(() => {
     if (!subwayList?.length || !stationId) return;
     const item = subwayList.find(item => item.STATION_CD === stationId);
-    dispatch(setSubwayInfo(item ?? {})); // 못 찾으면 안전하게 빈 객체, (?? 는 널 병합 연산자,왼쪽값이 null이나 undefined면 오른쪽값을 쓰겠다)
+    if (item) {
+      dispatch(setSubwayInfo(item));
+      // 실시간 도착 정보도 역 이름으로 요청
+      dispatch(subwayStationDetailIndex(item.STATION_NM));
+    }
   }, [stationId, subwayList, dispatch]);
 
   return (
     <>
+    <div className="detail-root" style={{ '--bottom-inset': '150px' }}></div>
+
       { subwayInfo.STATION_NM &&
       <div className="subway-detail__title">
-        <div className="subway-detail__line-chip"></div>
-          <h1>{subwayInfo.STATION_NM}</h1>
-        <div className="subway-detail__line-chip"></div>
+        <div className="detail-colorbar" />
+        <div className="subway-detail-title-text">
+          <h1 className="detail-title-name">{subwayInfo.STATION_NM}</h1>
+          <div className="subway-detail__line-badge">{subwayInfo.LINE_NUM.replace(/^0+/,'')}</div>
+          </div>
+        <div className="detail-colorbar"></div>
       </div>
       }
 
-      <div className="subway-detail__line-badges">
-        <div className="subway-detail__line-badge">1호선</div>
-        <div className="subway-detail__line-badge">2호선</div>
-        <div className="subway-detail__line-badge">3호선</div>
-        <div className="subway-detail__line-badge">4호선</div>
-      </div>
-
       <div className="subway-detail__content">
-        <div className="subway-detail__info">
-          <div><h3>상행</h3><p><span>6분 30초 후</span> 도착</p></div>
-          <div><h4>첫차</h4><p>23시 5분</p></div>
-          <div><h4>막차</h4><p>23시 5분</p></div>
-        </div>
-        <div className="subway-detail__info">
-          <div><h3>하행</h3><p><span>6분 30초 후</span> 도착</p></div>
-          <div><h4>첫차</h4><p>23시 5분</p></div>
-          <div><h4>막차</h4><p>23시 5분</p></div>
-        </div>
+        
+        {/* 로딩/에러 처리 */}
+        {loading && <p>실시간 도착 정보를 불러오는 중...</p>}
+        {error && <p className="error">에러 발생: {error}</p>}
+
+        {/* 실시간 도착 정보 */}
+        {!loading && !error && realtimeArrivalList?.length > 0 ? (
+          <>
+            {/* 상행 */}
+            <div className="subway-detail__info">
+              <h3>상행</h3>
+              <span className="detail-line none" />
+            </div>
+            <div>
+              {realtimeArrivalList
+                .filter(item => item.updnLine === "상행" || item.updnLine === "내선")
+                .slice(0, 2)
+                .map((train, i) => (
+                  <p key={i}><span>첫차{train.arvlMsg2}</span> 막차({train.trainLineNm})</p>
+                ))}
+            </div>
+
+            {/* 하행 */}
+            <div className="subway-detail__info">
+              <h3>하행</h3>
+              {realtimeArrivalList
+                .filter(item => item.updnLine === "하행" || item.updnLine === "외선")
+                .slice(0, 2)
+                .map((train, i) => (
+                  <p key={i}>
+                    <span>{train.arvlMsg2}</span> ({train.trainLineNm})
+                  </p>
+                ))}
+            </div>
+          </>
+        ) : (
+          !loading && <p>도착 정보가 없습니다.</p>
+        )}
       </div>
     </>
   )
